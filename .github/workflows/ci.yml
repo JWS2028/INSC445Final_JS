@@ -1,0 +1,48 @@
+name: db-setup
+on: [push]
+
+jobs:
+  setup:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: ${{ secrets.DB_PASSWORD }}
+          POSTGRES_DB: league
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-retries 10
+    env:
+      PGPASSWORD: ${{ secrets.DB_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Run setup scripts
+        run: |
+          psql -h localhost -U postgres -d league -v ON_ERROR_STOP=1 -f sql/setup.sql
+          psql -h localhost -U postgres -d league -v ON_ERROR_STOP=1 -f sql/data.sql
+          psql -h localhost -U postgres -d league -v ON_ERROR_STOP=1 \
+            -v referee_pw="${{ secrets.DB_PASSWORD }}" \
+            -v auditor_pw="${{ secrets.DB_PASSWORD }}" \
+            -v admin_pw="${{ secrets.DB_PASSWORD }}" \
+            -f sql/roles.sql
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Compile Java
+        run: |
+          mkdir bin
+          javac -cp "lib/*" -d bin src/league/*.java
+
+      - name: Search as referee
+        env:
+          DB_HOST: localhost
+          DB_PORT: "5432"
+          DB_NAME: league
+          DB_ROLE: referee
+          LEAGUE_PW_REFEREE: ${{ secrets.DB_PASSWORD }}
+        run: java -cp "bin:lib/*" league.Main search matches status FINAL
