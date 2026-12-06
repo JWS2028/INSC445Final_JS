@@ -14,6 +14,10 @@ Admins: Sees player legal/tax info and issues payouts (unless player is flagged)
 You have to make a .env file to run it. I added a .env.example. You just have to copy that into your .env and you can change the passwords if you want when you copy it over.
 
 
+
+-----------------------------------------------------------------------------------------
+
+
 Then you can open a terminal in the project. I used GitBash for the terminal.
 Run these lines to set up and build the database the project.
 
@@ -35,17 +39,24 @@ Setup.sql creates the tables
 Data.sql makes sample data to test with
 Roles.sql makes the roles and gives the permisions
 
+--------------------------------------------------------------------------------------------------------
+
+
 
 Run these commands to compile the code
 
 mkdir -p bin
 javac -cp "lib/*" -d bin src/league/*.java
 
+---------------------------------------------------------------------------------------
+
 
 Run these comands next to start up the program
 
 set -a; source .env; set +a
 run() { java -cp "bin;lib/*" league.Main "$@"; }
+
+-------------------------------------------------------------------------------------------
 
 
 There are 2 commands I made but you need to have the role before them:
@@ -59,14 +70,24 @@ If you use a role that is not allowed access to the table, it will be rejected
 The file `.github/workflows/ci.yml` creates a test database, executes the setup scripts, builds the Java code, and runs a sample query. The database password comes from only in the repository secret `DB_PASSWORD`.
 
 
+---------------------------------------------------------------------------------------------------------------
+
+
 Errors: if you get these errors there is a fix next to them
 `psql: command not found` = Run this command. export PATH="$PATH:/c/Program Files/PostgreSQL/19/bin"
+
 `Could not find or load main class` = Run the compile step again
+
 `password authentication failed` = The role does not exist yet or it is different in the .env file. Run the roles.sql again
+
 `Missing required setting` = Run this command to fix it. Run `set -a; source .env; set +a`
+
 `role "league_referee" already exists` = The roles stay after it has been droped. Run `psql -h localhost -U postgres -c "DROP ROLE IF EXISTS league_referee, league_auditor, league_admin;"` after dropping the database, then rebuild the database
+
 `password authentication failed for user "postgres"` = Your PostgresSQL admin password or username is diffrent. Change `PGPASSWORD` and `-U postgres`
+
 `javac: command not found` = Install the JDK
+
 If the passwords from env don't work after creating them, run: `sed -i 's/\r$//' .env` then rebuild the database
 
 
