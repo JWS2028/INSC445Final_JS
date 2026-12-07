@@ -19,14 +19,18 @@ You have to make a .env file to run it. I added a .env.example. You just have to
 
 
 Then you can open a terminal in the project. I used GitBash for the terminal.
+
 Run these lines to set up and build the database the project.
 
 /* Where it says 19, you have to put the version of postgres that you are running *\
+
 /* You only need the first line if psql command is not found *\
 
 export PATH="$PATH:/c/Program Files/PostgreSQL/19/bin"
+
 export PGPASSWORD='your-postgres-admin-password'
 set -a; source .env; set +a
+
 
 createdb -h localhost -U postgres league
 psql -h localhost -U postgres -d league -v ON_ERROR_STOP=1 -f sql/setup.sql
@@ -35,8 +39,12 @@ psql -h localhost -U postgres -d league -v ON_ERROR_STOP=1 \
   -v referee_pw="$LEAGUE_PW_REFEREE" -v auditor_pw="$LEAGUE_PW_AUDITOR" \
   -v admin_pw="$LEAGUE_PW_ADMIN" -f sql/roles.sql
 
+If this block of code is good you should see a bunch of GRANT and other things like CREATE TABLE and INSERT
+
 Setup.sql creates the tables
+
 Data.sql makes sample data to test with
+
 Roles.sql makes the roles and gives the permisions
 
 --------------------------------------------------------------------------------------------------------
@@ -51,19 +59,23 @@ javac -cp "lib/*" -d bin src/league/*.java
 ---------------------------------------------------------------------------------------
 
 
-Run these comands next to start up the program
+Run these commands next to start up the program. Run the lines seperatly.
 
 set -a; source .env; set +a
+
 run() { java -cp "bin;lib/*" league.Main "$@"; }
 
 -------------------------------------------------------------------------------------------
 
 
 There are 2 commands I made but you need to have the role before them:
-run search <table> <column> <value>
-run add <table> column=value column=value
 
-An example of a command would be DB_ROLE=referee search matches status PENDING
+`run search <table> <column> <value>`
+
+`run add <table> column=value column=value`
+
+An example of a command would be `DB_ROLE=referee search matches status PENDING`
+
 If you use a role that is not allowed access to the table, it will be rejected
 
 
@@ -73,7 +85,18 @@ The file `.github/workflows/ci.yml` creates a test database, executes the setup 
 ---------------------------------------------------------------------------------------------------------------
 
 
+If you need to restart or you are retesting run these lines of code:
+
+export PATH="$PATH:/c/Program Files/PostgreSQL/19/bin"
+export PGPASSWORD='your-postgres-admin-password'
+set -a; source .env; set +a
+
+psql -h localhost -U postgres -c "DROP DATABASE IF EXISTS league;"
+psql -h localhost -U postgres -c "DROP ROLE IF EXISTS league_referee, league_auditor, league_admin;"
+
+-----------------------------------------------------------------------------------------------------------------------
 Errors: if you get these errors there is a fix next to them
+
 `psql: command not found` = Run this command. export PATH="$PATH:/c/Program Files/PostgreSQL/19/bin"
 
 `Could not find or load main class` = Run the compile step again
