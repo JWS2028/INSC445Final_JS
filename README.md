@@ -33,10 +33,15 @@ set -a; source .env; set +a
 
 
 createdb -h localhost -U postgres league
+
 psql -h localhost -U postgres -d league -v ON_ERROR_STOP=1 -f sql/setup.sql
+
 psql -h localhost -U postgres -d league -v ON_ERROR_STOP=1 -f sql/data.sql
+
 psql -h localhost -U postgres -d league -v ON_ERROR_STOP=1 \
+
   -v referee_pw="$LEAGUE_PW_REFEREE" -v auditor_pw="$LEAGUE_PW_AUDITOR" \
+  
   -v admin_pw="$LEAGUE_PW_ADMIN" -f sql/roles.sql
 
 If this block of code is good you should see a bunch of GRANT and other things like CREATE TABLE and INSERT
@@ -54,6 +59,7 @@ Roles.sql makes the roles and gives the permisions
 Run these commands to compile the code
 
 mkdir -p bin
+
 javac -cp "lib/*" -d bin src/league/*.java
 
 ---------------------------------------------------------------------------------------
@@ -87,14 +93,29 @@ The file `.github/workflows/ci.yml` creates a test database, executes the setup 
 
 If you need to restart or you are retesting run these lines of code:
 
+Open a new terminal then do the following. Run the blocks seperatly.
+
+-----
+
+bind 'set enable-bracketed-paste off'
+
 export PATH="$PATH:/c/Program Files/PostgreSQL/19/bin"
-export PGPASSWORD='your-postgres-admin-password'
+
+export PGPASSWORD='YOUR-POSTGRES_PASSWORD'
+
 set -a; source .env; set +a
 
+run() { java -cp "bin;lib/*" league.Main "$@"; }
+
+----
+
 psql -h localhost -U postgres -c "DROP DATABASE IF EXISTS league;"
+
 psql -h localhost -U postgres -c "DROP ROLE IF EXISTS league_referee, league_auditor, league_admin;"
 
 -----------------------------------------------------------------------------------------------------------------------
+End of reseting
+
 Errors: if you get these errors there is a fix next to them
 
 `psql: command not found` = Run this command. export PATH="$PATH:/c/Program Files/PostgreSQL/19/bin"
